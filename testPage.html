@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamer.jl - Test Layout</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --footer-height: 50px;
+        }
+
+        body {
+            display: grid;
+            grid-template-areas:
+                "header header header"
+                "sidebar resizer main"
+                "footer footer footer";
+            grid-template-columns: var(--sidebar-width) 5px 1fr;
+            grid-template-rows: var(--header-height) 1fr var(--footer-height);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        header {
+            grid-area: header;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        aside {
+            grid-area: sidebar;
+            background-color: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .resizer {
+            grid-area: resizer;
+            cursor: col-resize;
+            background-color: transparent;
+            transition: background-color 0.2s;
+        }
+
+        .resizer:hover,
+        .resizing .resizer {
+            background-color: var(--accent-color);
+        }
+
+        main {
+            grid-area: main;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0;
+            overflow-x: auto;
+        }
+
+        footer {
+            grid-area: footer;
+            background-color: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        /* Prevent text selection while resizing */
+        .resizing {
+            user-select: none;
+            cursor: col-resize;
+        }
+
+        /* Tree Structure Sidebar */
+        .tree,
+        .tree ul {
+            list-style: none;
+            padding-left: 1rem;
+            margin: 0;
+        }
+
+        .tree {
+            padding-left: 0;
+        }
+
+        .tree-item {
+            margin-top: 0.2rem;
+        }
+
+        .tree-header {
+            display: flex;
+            align-items: center;
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .tree-header:hover {
+            background-color: var(--hover-color);
+        }
+
+        .tree-header a {
+            flex-grow: 1;
+            padding: 0;
+            margin-left: 0.5rem;
+        }
+
+        .tree-header a:hover {
+            background-color: transparent;
+        }
+
+        .toggle {
+            font-size: 0.8rem;
+            width: 1rem;
+            height: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            transition: transform 0.2s;
+        }
+
+        .tree-item.open>.tree-header>.toggle {
+            transform: rotate(90deg);
+        }
+
+        .tree-children {
+            display: none;
+        }
+
+        .tree-item.open>.tree-children {
+            display: block;
+        }
+
+        /* Hide toggle if no children */
+        .tree-item:not(.has-children)>.tree-header>.toggle {
+            visibility: hidden;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                grid-template-areas:
+                    "header"
+                    "main"
+                    "sidebar"
+                    "footer";
+                grid-template-columns: 1fr;
+                grid-template-rows: var(--header-height) auto auto var(--footer-height);
+            }
+
+            aside {
+                border-right: none;
+                border-top: 1px solid var(--border-color);
+            }
+
+            .resizer {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Streamer.jl</h1>
+    </header>
+
+    <aside>
+        <nav>
+            <ul class="tree">
+                <li class="tree-item has-children">
+                    <div class="tree-header">
+                        <span class="toggle">▶</span>
+                        <a href="#">current</a>
+                    </div>
+                    <ul class="tree-children">
+                        <li class="tree-item">
+                            <div class="tree-header">
+                                <span class="toggle">▶</span>
+                                <a href="#">alarms</a>
+                            </div>
+
+                        </li>
+                        <li class="tree-item has-children">
+                            <div class="tree-header">
+                                <span class="toggle">▶</span>
+                                <a href="#">workorder</a>
+                            </div>
+                            <ul class="tree-children">
+                                <li class="tree-item">
+                                    <div class="tree-header">
+                                        <span class="toggle">▶</span>
+                                        <a href="#">corrective</a>
+                                    </div>
+
+                                </li>
+                                <li class="tree-item">
+                                    <div class="tree-header">
+                                        <span class="toggle">▶</span>
+                                        <a href="#">preventive</a>
+                                    </div>
+
+                                </li>
+                                <li class="tree-item">
+                                    <div class="tree-header">
+                                        <span class="toggle">▶</span>
+                                        <a href="#">serviceCall</a>
+                                    </div>
+
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+                <li class="tree-item has-children">
+                    <div class="tree-header">
+                        <span class="toggle">▶</span>
+                        <a href="#">dataIngress</a>
+                    </div>
+                    <ul class="tree-children">
+                        <li class="tree-item has-children">
+                            <div class="tree-header">
+                                <span class="toggle">▶</span>
+                                <a href="#">regionCode</a>
+                            </div>
+                            <ul class="tree-children">
+                                <li class="tree-item has-children">
+                                    <div class="tree-header">
+                                        <span class="toggle">▶</span>
+                                        <a href="#">facId</a>
+                                    </div>
+                                    <ul class="tree-children">
+                                        <li class="tree-item has-children">
+                                            <div class="tree-header">
+                                                <span class="toggle">▶</span>
+                                                <a href="#">bldg</a>
+                                            </div>
+                                            <ul class="tree-children">
+                                                <li class="tree-item">
+                                                    <div class="tree-header">
+                                                        <span class="toggle">▶</span>
+                                                        <a href="#">room</a>
+                                                    </div>
+
+                                                </li>
+
+                                            </ul>
+
+                                        </li>
+
+                                    </ul>
+
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+            </ul>
+
+        </nav>
+    </aside>
+
+    <div class="resizer" id="resizer"></div>
+
+    <main>
+        <h2>Main Content</h2>
+        <p>This is a test page for Streamer.jl's layout. The sidebar and header are responsive and will stack on smaller
+            screens.</p>
+        <p><strong>Try expanding the items in the sidebar!</strong></p>
+
+        <div id="table-container">
+            <!-- This area could be populated by renderTable later -->
+            <h3>Sample Data Table</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>Component A</td>
+                        <td>Active</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Component B</td>
+                        <td>Pending</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Streamer.jl Project</p>
+    </footer>
+
+    <script>
+        // Resizer Logic
+        const resizer = document.getElementById('resizer');
+        const body = document.body;
+        let isResizing = false;
+
+        resizer.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            body.classList.add('resizing');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const newWidth = e.clientX;
+            if (newWidth > 150 && newWidth < 600) {
+                document.documentElement.style.setProperty('--sidebar-width', `${newWidth}px`);
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            isResizing = false;
+            body.classList.remove('resizing');
+        });
+
+        // Tree Toggle Logic
+        document.querySelectorAll('.tree-header').forEach(header => {
+            header.addEventListener('click', (e) => {
+                // If the click was on the link, don't toggle unless it's the toggle arrow
+                // But usually, clicking the header should toggle if it has children
+                const item = header.parentElement;
+                if (item.classList.contains('has-children')) {
+                    // Prevent navigation if clicking to toggle
+                    if (e.target.tagName !== 'A') {
+                        item.classList.toggle('open');
+                    } else if (e.target.getAttribute('href') === '#') {
+                        // Toggle if it's a placeholder link
+                        item.classList.toggle('open');
+                        e.preventDefault();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
